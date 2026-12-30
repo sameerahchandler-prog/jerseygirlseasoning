@@ -5,8 +5,10 @@ const SETTINGS = {
   // Paste your PayPal Business "Client ID" here (developer.paypal.com > Apps & Credentials > Live).
   // "sb" = test mode. Customers can pay with PayPal, Venmo, Pay Later, or any debit/credit card.
   PAYPAL_CLIENT_ID: "sb",
+  // While PayPal is in test mode, checkout sends customers to the store that already takes real payments.
+  LIVE_STORE_URL: "https://www.jerseygirlseasoning.net/shop",
   BUSINESS_EMAIL: "jerseygirlseasoning@gmail.com", // orders, reviews & contact messages go here
-  SHIPPING_FLAT: 5.95,          // flat shipping per order
+  SHIPPING_FLAT: 4.95,          // flat shipping per order
   FREE_SHIPPING_OVER: 30,       // free shipping when subtotal reaches this (set 0 to turn off)
 };
 
@@ -98,7 +100,13 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { closeCart(
 /* ---------------- PayPal / Venmo / Pay Later / Cards ---------------- */
 let ppLoading = false, ppReady = false;
 function loadPayPal() {
-  if (ppReady || ppLoading) return; ppLoading = true;
+  if (ppReady || ppLoading) return;
+  if (SETTINGS.PAYPAL_CLIENT_ID === "sb") {
+    ppReady = true;
+    $("#paypal-buttons").innerHTML = `<a class="btn btn--primary" style="width:100%;justify-content:center;text-align:center" href="${SETTINGS.LIVE_STORE_URL}">Continue to secure checkout</a><p class="small" style="margin-top:10px">You'll choose your cans and pay in our current store. Shipping is confirmed there.</p>`;
+    return;
+  }
+  ppLoading = true;
   const s = document.createElement("script");
   s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(SETTINGS.PAYPAL_CLIENT_ID)}&currency=USD&intent=capture&enable-funding=venmo,paylater,card&components=buttons`;
   s.onload = () => { ppReady = true; renderPayPal(); };
