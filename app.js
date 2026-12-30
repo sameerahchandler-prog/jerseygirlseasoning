@@ -103,6 +103,7 @@ function loadPayPal() {
   if (ppReady || ppLoading) return;
   if (SETTINGS.PAYPAL_CLIENT_ID === "sb") {
     ppReady = true;
+    document.querySelectorAll("#cartFoot > p").forEach(p => { if (p.textContent.includes("Secure checkout by PayPal")) p.hidden = true; });
     $("#paypal-buttons").innerHTML = `<a class="btn btn--primary" style="width:100%;justify-content:center;text-align:center" href="${SETTINGS.LIVE_STORE_URL}">Continue to secure checkout</a><p class="small" style="margin-top:10px">You'll choose your cans and pay in our current store. Shipping is confirmed there.</p>`;
     return;
   }
